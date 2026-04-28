@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>상식 퀴즈 게임</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ① 홈 화면 -->
+  <div id="screen-home" class="screen active">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-icon">🧠</div>
+        <h1>상식 퀴즈</h1>
+        <p>한국사 · 과학 · 지리 · 일반상식<br>4가지 분야에서 실력을 겨뤄보세요!</p>
+      </div>
+      <div class="home-buttons">
+        <button class="btn btn-primary btn-large" onclick="App.goToCategory()">게임 시작</button>
+        <button class="btn btn-secondary btn-large" onclick="App.showRanking()">랭킹 보기</button>
+      </div>
+      <div class="home-stats">
+        <div class="stat">
+          <span class="stat-value">40</span>
+          <span class="stat-label">총 문제</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">4</span>
+          <span class="stat-label">카테고리</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">400</span>
+          <span class="stat-label">최고 점수</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 카테고리 선택 -->
+  <div id="screen-category" class="screen">
+    <div class="container">
+      <div class="screen-header">
+        <button class="btn-back" onclick="App.goHome()">←</button>
+        <h2>카테고리 선택</h2>
+      </div>
+      <p class="subtitle">플레이할 카테고리를 선택하세요</p>
+      <div class="category-grid">
+        <div class="category-card" onclick="App.startGame('all')">
+          <div class="category-icon">🌟</div>
+          <div class="category-name">전체</div>
+          <div class="category-count">40문제 · 모든 분야</div>
+        </div>
+        <div class="category-card" onclick="App.startGame('history')">
+          <div class="category-icon">📜</div>
+          <div class="category-name">한국사</div>
+          <div class="category-count">10문제</div>
+        </div>
+        <div class="category-card" onclick="App.startGame('science')">
+          <div class="category-icon">🔬</div>
+          <div class="category-name">과학</div>
+          <div class="category-count">10문제</div>
+        </div>
+        <div class="category-card" onclick="App.startGame('geography')">
+          <div class="category-icon">🌍</div>
+          <div class="category-name">지리</div>
+          <div class="category-count">10문제</div>
+        </div>
+        <div class="category-card" onclick="App.startGame('general')">
+          <div class="category-icon">💡</div>
+          <div class="category-name">일반상식</div>
+          <div class="category-count">10문제</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 퀴즈 화면 -->
+  <div id="screen-quiz" class="screen">
+    <div class="container">
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <span id="quiz-category-label" class="category-badge"></span>
+          <span id="quiz-progress-text" class="progress-text"></span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+      <div class="quiz-score-bar">
+        현재 점수: <strong id="current-score">0</strong>점
+      </div>
+      <div class="question-card">
+        <p id="question-text" class="question-text"></p>
+      </div>
+      <div id="choices-container" class="choices-container"></div>
+      <div id="feedback-container" class="feedback-container hidden">
+        <div id="feedback-message" class="feedback-message"></div>
+        <p id="explanation-text" class="explanation-text"></p>
+        <button class="btn-next" onclick="App.nextQuestion()">다음 문제 →</button>
+      </div>
+      <p class="keyboard-hint">키보드 1~4로 선택 · Enter로 다음</p>
+    </div>
+  </div>
+
+  <!-- ④ 결과 화면 -->
+  <div id="screen-result" class="screen">
+    <div class="container">
+      <div class="result-header">
+        <div id="result-grade" class="result-grade"></div>
+        <p id="result-grade-label" class="result-grade-label"></p>
+        <h2>퀴즈 완료!</h2>
+        <div class="result-score">
+          <span id="result-score-value" class="score-big"></span>
+          <span class="score-max">/ <span id="result-score-max"></span>점</span>
+        </div>
+        <p id="result-accuracy" class="result-accuracy"></p>
+      </div>
+      <div id="category-scores" class="category-scores"></div>
+      <div class="ranking-register">
+        <h3>🏆 랭킹 등록</h3>
+        <div class="input-row">
+          <input type="text" id="nickname-input" class="nickname-input"
+            placeholder="닉네임 입력 (최대 10자)" maxlength="10">
+          <button class="btn btn-primary" onclick="App.registerRanking()">등록</button>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-secondary" onclick="App.restartGame()">다시하기</button>
+        <button class="btn btn-outline" onclick="App.goHome()">홈으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 랭킹 화면 -->
+  <div id="screen-ranking" class="screen">
+    <div class="container">
+      <div class="screen-header">
+        <button class="btn-back" onclick="App.goHome()">←</button>
+        <h2>랭킹 보드</h2>
+      </div>
+      <div class="ranking-tabs">
+        <button class="tab-btn active"  onclick="App.showRankingTab('all', this)">전체</button>
+        <button class="tab-btn" onclick="App.showRankingTab('history', this)">📜 한국사</button>
+        <button class="tab-btn" onclick="App.showRankingTab('science', this)">🔬 과학</button>
+        <button class="tab-btn" onclick="App.showRankingTab('geography', this)">🌍 지리</button>
+        <button class="tab-btn" onclick="App.showRankingTab('general', this)">💡 일반상식</button>
+      </div>
+      <div id="ranking-list" class="ranking-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
